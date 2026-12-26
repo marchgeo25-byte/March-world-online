@@ -1,283 +1,475 @@
-!DOCTYPE html>
-<html>
+HTML
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MARCH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARCH - Gaming World</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101629;color:white;font-family:Arial}
-header{text-align:center;padding:20px;background:#202f50}
-h1{color:#65e6ff;font-size:38px;margin:5px}
-nav{display:flex;flex-wrap:wrap;justify-content:center;background:#18233b}
-nav button{background:#263d63;color:white;border:0;padding:13px}
-main{max-width:800px;margin:auto;padding:14px}
+body{
+ margin:0;
+ background:#101629;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#202f50;
+ padding:20px;
+ text-align:center;
+}
+header h1{
+ color:#65e6ff;
+ font-size:38px;
+ margin:5px;
+}
+header p{color:#cbd5e1}
+nav{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:8px;
+ padding:12px;
+ background:#18233c;
+}
+button{
+ border:0;
+ border-radius:9px;
+ padding:12px 16px;
+ background:#35c4e5;
+ color:#071525;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:hover{opacity:.8}
+nav button{background:#263d63;color:white}
+main{max-width:850px;margin:auto;padding:15px}
 section{display:none}
 section.active{display:block}
-.panel{background:#202f50;padding:17px;border-radius:14px;margin:12px 0}
-button{background:#35c4e5;color:#071525;border:0;border-radius:8px;padding:11px;margin:4px;font-weight:bold}
-input{padding:12px;border-radius:8px;border:0;margin:5px;max-width:95%}
-.card{display:inline-block;background:#344b72;padding:14px;margin:5px;border-radius:12px;width:45%;min-width:130px}
-canvas{width:100%;max-width:450px;background:#293e59;border-radius:12px}
-.controls{text-align:center}
-.small{font-size:12px;color:#b8c9e8}
+.panel{
+ background:#202f50;
+ padding:18px;
+ border-radius:14px;
+ margin:14px 0;
+}
+h2{color:#65e6ff}
+input,textarea{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:0;
+ border-radius:8px;
+ background:#eaf4ff;
+ color:#111;
+}
+.game{
+ display:inline-block;
+ vertical-align:top;
+ width:100%;
+ max-width:240px;
+ background:#263d63;
+ border-radius:13px;
+ padding:15px;
+ margin:7px;
+}
+.game-icon{font-size:48px}
+.game h3{color:#65e6ff}
+.small{font-size:12px;color:#bdc9dd}
+.danger{background:#e94b62;color:white}
+.success{background:#39d98a;color:#10251b}
+#messages{
+ height:220px;
+ overflow-y:auto;
+ background:#101629;
+ border-radius:9px;
+ padding:10px;
+}
+.message{
+ background:#263d63;
+ padding:9px;
+ margin:7px 0;
+ border-radius:8px;
+ overflow-wrap:anywhere;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#8fa6c9;
+}
+.player{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ padding:10px;
+ border-bottom:1px solid #405477;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>MARCH</h1>
-<p>Your world. Your games.</p>
-🪙 <span id="coins">100</span> MARCH Coins
+<h1>🧱 MARCH</h1>
+<p>Your world. Your games. Your adventure.</p>
 </header>
+
 <nav>
-<button onclick="page('home')">Home</button>
-<button onclick="page('games')">Games</button>
-<button onclick="page('avatar')">Avatar</button>
-<button onclick="page('shop')">Shop</button>
-<button onclick="page('creator')">Create</button>
-<button onclick="page('owner')">Owner</button>
+<button onclick="showPage('home')">🏠 Home</button>
+<button onclick="showPage('games')">🎮 Games</button>
+<button onclick="showPage('create')">➕ Create</button>
+<button onclick="showPage('chat')">💬 Chat</button>
+<button onclick="showPage('profile')">👤 Profile</button>
+<button onclick="showPage('owner')">👑 Owner</button>
 </nav>
+
 <main>
 
 <section id="home" class="active">
 <div class="panel">
 <h2>Welcome to MARCH!</h2>
-<p id="announcement">Welcome to MARCH!</p>
-<button onclick="page('games')">PLAY NOW</button>
+<p>Explore worlds, play games and create your own adventures.</p>
+<button onclick="showPage('games')">Explore games 🎮</button>
+<button onclick="showPage('create')">Create a game ➕</button>
 </div>
+
 <div class="panel">
-<h3>Your profile</h3>
-<input id="name" placeholder="Player name">
-<button onclick="saveName()">Save</button>
-<p id="profile">Player: Guest</p>
+<h2>🌟 Featured game</h2>
+<div class="game">
+<div class="game-icon">🪙</div>
+<h3>Coin Collector</h3>
+<p>Collect as many coins as you can!</p>
+<button onclick="playGame('coins')">PLAY NOW</button>
+</div>
 </div>
 </section>
 
 <section id="games">
-<h2>🎮 Games</h2>
-<div class="card">
-<h3>Coin Hunt</h3>
-<p>Collect coins and escape the monster!</p>
-<button onclick="startGame()">PLAY</button>
-</div>
-<div class="card">
-<h3>Block Builder</h3>
-<p>Build your own world.</p>
-<button onclick="builder()">PLAY</button>
-</div>
-<div id="gameArea" class="panel" style="display:none">
-<h3>Coin Hunt</h3>
-<p id="message">Collect the yellow coins!</p>
-<canvas id="game" width="400" height="300"></canvas>
-<div class="controls">
-<button onclick="move(0,-1)">⬆️</button><br>
-<button onclick="move(-1,0)">⬅️</button>
-<button onclick="move(0,1)">⬇️</button>
-<button onclick="move(1,0)">➡️</button>
-</div>
-<button onclick="startGame()">Restart</button>
-</div>
-<div id="buildArea" class="panel" style="display:none">
-<h3>Block Builder</h3>
-<div id="blocks" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px"></div>
+<h2>🎮 MARCH Game Library</h2>
+<p>Discover games created by players.</p>
+<div id="gameList"></div>
+</section>
+
+<section id="create">
+<div class="panel">
+<h2>🛠️ Create your own game</h2>
+<p>Give your game a name and description.</p>
+
+<input id="gameName" placeholder="Game name">
+<textarea id="gameDescription" placeholder="Describe your game"></textarea>
+<input id="gameIcon" placeholder="Choose an emoji, e.g. 🏰">
+
+<button onclick="createGame()">PUBLISH GAME 🚀</button>
+<p id="createStatus"></p>
 </div>
 </section>
 
-<section id="avatar">
+<section id="chat">
 <div class="panel">
-<h2>Your Avatar</h2>
-<div id="face" style="font-size:80px;text-align:center">🧑</div>
-<button onclick="avatar('🧑')">🧑</button>
-<button onclick="avatar('👩')">👩</button>
-<button onclick="avatar('🤖')">🤖</button>
-<button onclick="avatar('🧙')">🧙</button>
-<button onclick="avatar('🐱')">🐱</button>
+<h2>💬 MARCH Chat</h2>
+<div id="messages"></div>
+<input id="chatInput" placeholder="Write a message...">
+<button onclick="sendMessage()">SEND</button>
+<p class="small">Demo chat: messages are stored on this device only.</p>
 </div>
 </section>
 
-<section id="shop">
-<h2>🛍️ Shop</h2>
+<section id="profile">
 <div class="panel">
-<p>⭐ Golden Hat — 30 coins</p>
-<button onclick="buy('Golden Hat',30)">BUY</button>
-<p>🕶️ Glasses — 20 coins</p>
-<button onclick="buy('Glasses',20)">BUY</button>
-<p>👑 Crown — 50 coins</p>
-<button onclick="buy('Crown',50)">BUY</button>
-<h3>Your items</h3>
-<p id="items">Nothing yet</p>
-</div>
-</section>
-
-<section id="creator">
-<div class="panel">
-<h2>🛠️ Creator Studio</h2>
-<input id="gameName" placeholder="Your game name">
-<input id="description" placeholder="Game description">
-<button onclick="createGame()">PUBLISH LISTING</button>
-<div id="myGames"></div>
-<p class="small">This creates a game listing, not a fully playable custom game yet.</p>
+<h2>👤 Player Profile</h2>
+<input id="playerName" placeholder="Your player name">
+<button onclick="saveProfile()">SAVE PROFILE</button>
+<div id="profileInfo"></div>
 </div>
 </section>
 
 <section id="owner">
+<div class="panel">
 <h2>👑 MARCH Owner Dashboard</h2>
-<div class="panel">
-<h3>Platform information</h3>
-<p>Total coins: <span id="totalCoins">100</span></p>
-<p>Created game listings: <span id="totalGames">0</span></p>
-<p class="small">Local demo controls only. Secure online owner access needs a server.</p>
+<p>Local demonstration dashboard.</p>
+<h3>Player accounts</h3>
+<div id="playerList"></div>
+<h3>Published games</h3>
+<div id="adminGames"></div>
 </div>
+</section>
+
+<section id="play">
 <div class="panel">
-<h3>📢 Announcements</h3>
-<input id="news" placeholder="Write announcement">
-<button onclick="publish()">PUBLISH</button>
-</div>
-<div class="panel">
-<h3>Game management</h3>
-<div id="manage"></div>
-</div>
-<div class="panel">
-<h3>Player management</h3>
-<p>Guest: <span id="banStatus">Active</span></p>
-<button onclick="ban()">BAN / UNBAN GUEST</button>
-</div>
-<div class="panel">
-<h3>Reset</h3>
-<button onclick="resetAll()">RESET MARCH DATA</button>
+<h2 id="playTitle">🎮 Game</h2>
+<div id="gameArea"></div>
+<button onclick="showPage('games')">BACK TO GAMES</button>
 </div>
 </section>
 
 </main>
+
+<footer>
+<p>🧱 MARCH WORLD</p>
+<p>Create • Play • Explore • Imagine</p>
+</footer>
+
 <script>
-function load(k,d){
-try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}
-}
-let coins=load("mcoins",100);
-let items=load("mitems",[]);
-let games=load("mgames",[]);
-let player=load("mplayer","Guest");
-let face=load("mface","🧑");
-let announcement=load("mnews","Welcome to MARCH!");
-let banned=load("mban",false);
+const defaults = [
+ {
+  id:"coins",
+  name:"Coin Collector",
+  description:"Collect coins and beat your score!",
+  icon:"🪙",
+  creator:"MARCH",
+  type:"coins"
+ }
+];
 
-function save(){
-localStorage.setItem("mcoins",JSON.stringify(coins));
-localStorage.setItem("mitems",JSON.stringify(items));
-localStorage.setItem("mgames",JSON.stringify(games));
-localStorage.setItem("mplayer",JSON.stringify(player));
-localStorage.setItem("mface",JSON.stringify(face));
-localStorage.setItem("mnews",JSON.stringify(announcement));
-localStorage.setItem("mban",JSON.stringify(banned));
-update();
+function getData(key,fallback){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  return value ?? fallback;
+ }catch(e){return fallback}
 }
-function safe(s){
-return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function saveData(key,value){
+ localStorage.setItem(key,JSON.stringify(value));
 }
-function update(){
-document.getElementById("coins").textContent=coins;
-document.getElementById("totalCoins").textContent=coins;
-document.getElementById("profile").textContent="Player: "+player;
-document.getElementById("face").textContent=face;
-document.getElementById("items").textContent=items.join(", ")||"Nothing yet";
-document.getElementById("announcement").textContent=announcement;
-document.getElementById("totalGames").textContent=games.length;
-document.getElementById("banStatus").textContent=banned?"Banned":"Active";
-document.getElementById("myGames").innerHTML=games.map(g=>"<p>🎮 "+safe(g.name)+" — "+safe(g.desc)+"</p>").join("");
-document.getElementById("manage").innerHTML=games.map((g,i)=>"<p>"+safe(g.name)+" <button onclick='removeGame("+i+")'>REMOVE</button></p>").join("")||"No created games yet";
+
+let games=getData("marchGames",defaults);
+let players=getData("marchPlayers",[]);
+let messages=getData("marchMessages",[]);
+let currentPlayer=localStorage.getItem("marchPlayer")||"Guest";
+
+function showPage(page){
+ document.querySelectorAll("main section").forEach(s=>{
+  s.classList.remove("active");
+ });
+ document.getElementById(page).classList.add("active");
+ refresh();
 }
-function page(id){
-document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
-document.getElementById(id).classList.add("active");
-update();
+
+function refresh(){
+ renderGames();
+ renderChat();
+ renderProfile();
+ renderPlayers();
+ renderAdminGames();
 }
-function saveName(){
-let n=document.getElementById("name").value.trim();
-if(n){player=n;save()}
-}
-function avatar(a){face=a;save()}
-function buy(n,p){
-if(items.includes(n)){alert("Already owned!");return}
-if(coins<p){alert("Not enough coins!");return}
-coins-=p;items.push(n);save();alert("Purchased "+n+"!");
-}
+
 function createGame(){
-let n=document.getElementById("gameName").value.trim();
-let d=document.getElementById("description").value.trim();
-if(!n){alert("Enter a game name");return}
-games.push({name:n,desc:d});
-save();
-document.getElementById("gameName").value="";
-document.getElementById("description").value="";
-}
-function removeGame(i){games.splice(i,1);save()}
-function publish(){
-let n=document.getElementById("news").value.trim();
-if(n){announcement=n;save();document.getElementById("news").value=""}
-}
-function ban(){banned=!banned;save()}
-function resetAll(){
-if(confirm("Reset all MARCH data on this device?")){
-["mcoins","mitems","mgames","mplayer","mface","mnews","mban"].forEach(k=>localStorage.removeItem(k));
-location.reload();
-}
+ const name=document.getElementById("gameName").value.trim();
+ const description=document.getElementById("gameDescription").value.trim();
+ const icon=document.getElementById("gameIcon").value.trim()||"🎮";
+
+ if(!name){
+  alert("Please enter a game name!");
+  return;
+ }
+
+ const game={
+  id:"game_"+Date.now(),
+  name:name,
+  description:description||"A new MARCH adventure!",
+  icon:icon,
+  creator:currentPlayer,
+  type:"custom"
+ };
+
+ games.push(game);
+ saveData("marchGames",games);
+
+ document.getElementById("gameName").value="";
+ document.getElementById("gameDescription").value="";
+ document.getElementById("gameIcon").value="";
+ document.getElementById("createStatus").textContent="🎉 Your game has been published!";
+
+ renderGames();
 }
 
-/* COIN HUNT */
-let canvas=document.getElementById("game");
-let ctx=canvas.getContext("2d");
-let x=40,y=40,cx=250,cy=170,mx=340,my=240;
-let running=false,score=0,timer=null;
-function draw(){
-ctx.clearRect(0,0,400,300);
-ctx.fillStyle="#42c6e8";ctx.fillRect(x,y,25,25);
-ctx.fillStyle="#ffdf48";ctx.beginPath();ctx.arc(cx,cy,9,0,7);ctx.fill();
-ctx.fillStyle="#f26c78";ctx.fillRect(mx,my,25,25);
-ctx.fillStyle="white";ctx.fillText("Coins: "+score,10,15);
+function renderGames(){
+ const list=document.getElementById("gameList");
+ list.innerHTML="";
+
+ games.forEach(game=>{
+  const card=document.createElement("div");
+  card.className="game";
+
+  const icon=document.createElement("div");
+  icon.className="game-icon";
+  icon.textContent=game.icon;
+
+  const title=document.createElement("h3");
+  title.textContent=game.name;
+
+  const desc=document.createElement("p");
+  desc.textContent=game.description;
+
+  const creator=document.createElement("p");
+  creator.className="small";
+  creator.textContent="By "+game.creator;
+
+  const play=document.createElement("button");
+  play.textContent="PLAY";
+  play.onclick=()=>playGame(game.id);
+
+  card.append(icon,title,desc,creator,play);
+  list.appendChild(card);
+ });
 }
-function startGame(){
-page("games");
-document.getElementById("gameArea").style.display="block";
-document.getElementById("buildArea").style.display="none";
-x=40;y=40;mx=340;my=240;score=0;running=true;
-clearInterval(timer);
-draw();
-timer=setInterval(()=>{
-if(!running)return;
-if(mx<x)mx+=5;else if(mx>x)mx-=5;
-if(my<y)my+=5;else if(my>y)my-=5;
-if(Math.abs(mx-x)<23&&Math.abs(my-y)<23){
-running=false;clearInterval(timer);
-document.getElementById("message").textContent="The monster caught you! Restart to try again.";
-return;
+
+function playGame(id){
+ const game=games.find(g=>g.id===id);
+ if(!game)return;
+
+ showPage("play");
+ document.getElementById("playTitle").textContent=game.icon+" "+game.name;
+
+ const area=document.getElementById("gameArea");
+ area.innerHTML="";
+
+ if(game.type==="coins"){
+  let score=0;
+
+  const result=document.createElement("h3");
+  result.textContent="Coins: 0";
+
+  const coin=document.createElement("button");
+  coin.textContent="🪙 COLLECT COIN";
+  coin.style.fontSize="25px";
+  coin.onclick=()=>{
+   score++;
+   result.textContent="Coins: "+score;
+  };
+
+  area.append(result,coin);
+ }else{
+  const info=document.createElement("p");
+  info.textContent="This is a newly published game. Its creator can add gameplay in a future version.";
+  area.appendChild(info);
+ }
 }
-draw();
-},150);
-document.getElementById("message").textContent="Collect coins and avoid the monster!";
+
+function saveProfile(){
+ const name=document.getElementById("playerName").value.trim();
+
+ if(!name){
+  alert("Enter a player name!");
+  return;
+ }
+
+ currentPlayer=name;
+ localStorage.setItem("marchPlayer",name);
+
+ if(!players.some(p=>p.name===name)){
+  players.push({name:name,banned:false});
+ }
+
+ saveData("marchPlayers",players);
+ refresh();
+ alert("Profile saved!");
 }
-function move(dx,dy){
-if(!running)return;
-x=Math.max(0,Math.min(375,x+dx*15));
-y=Math.max(0,Math.min(275,y+dy*15));
-if(Math.abs(x-cx)<20&&Math.abs(y-cy)<20){
-score++;coins+=5;cx=20+Math.random()*350;cy=20+Math.random()*250;save();
+
+function renderProfile(){
+ document.getElementById("profileInfo").textContent=
+ "Current player: "+currentPlayer;
+ document.getElementById("playerName").value=currentPlayer==="Guest"?"":currentPlayer;
 }
-draw();
+
+function sendMessage(){
+ const input=document.getElementById("chatInput");
+ const message=input.value.trim();
+
+ if(!message)return;
+
+ messages.push({
+  name:currentPlayer,
+  text:message
+ });
+
+ messages=messages.slice(-100);
+ saveData("marchMessages",messages);
+
+ input.value="";
+ renderChat();
 }
-function builder(){
-page("games");
-document.getElementById("gameArea").style.display="none";
-document.getElementById("buildArea").style.display="block";
-let b=document.getElementById("blocks");b.innerHTML="";
-for(let i=0;i<25;i++){
-let button=document.createElement("button");
-button.textContent="⬜";
-button.onclick=()=>button.textContent="🧱";
-b.appendChild(button);
+
+function renderChat(){
+ const box=document.getElementById("messages");
+ box.innerHTML="";
+
+ messages.forEach(msg=>{
+  const item=document.createElement("div");
+  item.className="message";
+
+  const strong=document.createElement("strong");
+  strong.textContent=msg.name+": ";
+
+  const text=document.createElement("span");
+  text.textContent=msg.text;
+
+  item.append(strong,text);
+  box.appendChild(item);
+ });
+
+ box.scrollTop=box.scrollHeight;
 }
+
+function renderPlayers(){
+ const list=document.getElementById("playerList");
+ list.innerHTML="";
+
+ players.forEach((player,index)=>{
+  const row=document.createElement("div");
+  row.className="player";
+
+  const name=document.createElement("span");
+  name.textContent=player.name+(player.banned?" 🚫 BANNED":"");
+
+  const button=document.createElement("button");
+  button.className=player.banned?"success":"danger";
+  button.textContent=player.banned?"UNBAN":"BAN";
+
+  button.onclick=()=>{
+   players[index].banned=!players[index].banned;
+   saveData("marchPlayers",players);
+   renderPlayers();
+  };
+
+  row.append(name,button);
+  list.appendChild(row);
+ });
 }
-update();
+
+function renderAdminGames(){
+ const list=document.getElementById("adminGames");
+ list.innerHTML="";
+
+ games.forEach((game,index)=>{
+  const row=document.createElement("div");
+  row.className="player";
+
+  const name=document.createElement("span");
+  name.textContent=game.icon+" "+game.name;
+
+  const button=document.createElement("button");
+  button.className="danger";
+  button.textContent="DELETE";
+
+  button.onclick=()=>{
+   if(confirm("Delete "+game.name+"?")){
+    games.splice(index,1);
+    saveData("marchGames",games);
+    renderGames();
+    renderAdminGames();
+   }
+  };
+
+  row.append(name,button);
+  list.appendChild(row);
+ });
+}
+
+refresh();
 </script>
+
 </body>
 </html>
-
-HTML
