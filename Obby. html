@@ -4,323 +4,201 @@ HTML
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MARCH OBBY</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;color:white}
-#game{display:block;width:100vw;height:100vh}
-#top{
- position:absolute;top:12px;left:0;width:100%;
- display:flex;justify-content:space-around;
- pointer-events:none;text-shadow:2px 2px 3px #333;
- font-weight:bold;font-size:16px
-}
-#message{
- position:absolute;top:40%;width:100%;text-align:center;
- font-size:27px;font-weight:bold;text-shadow:2px 2px 4px #333;
- pointer-events:none
-}
-#controls{
- position:absolute;bottom:20px;width:100%;
- display:flex;justify-content:space-between;
- padding:0 20px;align-items:end
-}
-.group{display:grid;grid-template-columns:repeat(3,55px);gap:6px}
-button{
- width:55px;height:55px;border:2px solid white;
- border-radius:13px;background:#222a;color:white;
- font-size:23px;font-weight:bold;touch-action:none
-}
-#jump{width:75px;height:75px;border-radius:50%;background:#168bdb}
-#restart{
- position:absolute;top:65%;left:50%;transform:translateX(-50%);
- width:auto;padding:0 20px;height:45px;display:none
-}
+body{margin:0;background:#10182b;color:white;font-family:Arial;text-align:center}
+header{padding:14px;background:#20385f}
+h1{margin:4px}
+#stats{display:flex;justify-content:space-around;padding:12px;font-weight:bold}
+canvas{display:block;width:100%;max-width:850px;height:auto;margin:auto;background:#8ed8ff;touch-action:none}
+.controls{display:flex;justify-content:center;gap:12px;padding:14px;flex-wrap:wrap}
+button{background:#2878e5;color:white;border:0;border-radius:12px;padding:15px 23px;font-size:18px;font-weight:bold}
+button:active{background:#164c9c}
+#message{padding:10px;color:#ffe36c;font-weight:bold;min-height:35px}
 </style>
 </head>
 <body>
-<div id="top">
- <span>⭐ MARCH OBBY</span>
- <span id="coins">Coins: 0</span>
- <span id="stage">Stage: 1</span>
+<header>
+<h1>🧱 MARCH OBBY</h1>
+<p>Jump, collect coins and reach the finish!</p>
+</header>
+<div id="stats">
+<span>🪙 Coins: <b id="coins">0</b></span>
+<span>⭐ Checkpoints: <b id="check">0</b></span>
 </div>
-<div id="message">Reach the finish!</div>
-<button id="restart" onclick="location.reload()">PLAY AGAIN</button>
-<div id="controls">
- <div class="group">
-  <span></span><button data-key="forward">▲</button><span></span>
-  <button data-key="left">◀</button>
-  <button data-key="back">▼</button>
-  <button data-key="right">▶</button>
- </div>
- <button id="jump" data-key="jump">JUMP</button>
+<canvas id="game" width="800" height="450"></canvas>
+<div id="message">Reach the green finish platform!</div>
+<div class="controls">
+<button id="left">⬅️</button>
+<button id="jump">⬆️ JUMP</button>
+<button id="right">➡️</button>
+<button id="restart">↻</button>
 </div>
-
-<script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 35, 110);
-
-const camera = new THREE.PerspectiveCamera(
- 70, innerWidth/innerHeight, 0.1, 200
-);
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-document.body.appendChild(renderer.domElement);
-renderer.domElement.id = "game";
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x668855,2));
-const sun = new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(-5,12,-5);
-sun.castShadow=true;
-scene.add(sun);
-
-const mat = (color)=>new THREE.MeshStandardMaterial({color});
-const green=mat(0x36bd68);
-const blue=mat(0x268bea);
-const red=mat(0xf04444);
-const gold=mat(0xffd21f);
-
-function block(x,y,z,sx,sy,sz,material){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(sx,sy,sz),material
- );
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- scene.add(mesh);
- return mesh;
-}
-
-// Platforms
-const platforms=[];
-function platform(x,z,w,d,color=0x36bd68){
- const p=block(x,-0.25,z,w,0.5,d,mat(color));
- platforms.push({x,z,w,d,top:0});
-}
-platform(0,0,7,7);
-platform(0,7,4,4,0x36bd68);
-platform(2,13,4,4,0x268bea);
-platform(-1,19,4,4,0x36bd68);
-platform(-3,25,4,4,0x268bea);
-platform(0,31,4,4,0x36bd68);
-platform(3,37,4,4,0x268bea);
-platform(0,43,4,4,0x36bd68);
-platform(-3,49,4,4,0x268bea);
-platform(0,55,4,4,0x36bd68);
-platform(3,61,4,4,0x268bea);
-platform(0,67,5,5,0x36bd68);
-platform(0,74,8,7,0xffc928);
-
-// Finish
-const finish=block(0,1,75,3,2,0.3,mat(0xffe600));
-
-// Character
-const player=new THREE.Group();
-const body=new THREE.Mesh(
- new THREE.BoxGeometry(0.8,0.9,0.5),blue
-);
-body.position.y=0.8;
-player.add(body);
-const head=new THREE.Mesh(
- new THREE.BoxGeometry(0.65,0.65,0.65),mat(0xffd0a0)
-);
-head.position.y=1.55;
-player.add(head);
-const leg1=block(0,0,0,0.3,0.5,0.3,blue);
-const leg2=block(0,0,0,0.3,0.5,0.3,blue);
-player.add(leg1,leg2);
-leg1.position.set(-0.22,0.25,0);
-leg2.position.set(0.22,0.25,0);
-player.position.set(0,0,0);
-scene.add(player);
-
-// Coins
-const coins=[];
-for(let i=0;i<11;i++){
- const coin=new THREE.Mesh(
-  new THREE.TorusGeometry(0.35,0.12,8,16),gold
- );
- coin.position.set(
-  [0,0,2,-1,-3,0,3,0,-3,0,3][i],
-  1.1,
-  [3,7,13,19,25,31,37,43,49,55,61][i]
- );
- scene.add(coin);
- coins.push(coin);
-}
-
-// Obstacles
-const hazards=[];
-[
- [0,7],[2,13],[-1,19],[-3,25],
- [0,31],[3,37],[0,43],[-3,49],[0,55],[3,61]
-].forEach(([x,z])=>{
- const h=block(x,0.45,z,0.9,0.9,0.9,red);
- hazards.push(h);
-});
-
-// Clouds
-for(let i=0;i<12;i++){
- const cloud=new THREE.Mesh(
-  new THREE.SphereGeometry(1.5,8,8),
-  new THREE.MeshBasicMaterial({color:"white"})
- );
- cloud.position.set(
-  Math.random()*35-17,9+Math.random()*5,
-  Math.random()*90
- );
- cloud.scale.set(1.5,0.6,0.8);
- scene.add(cloud);
-}
-
-const keys={};
-let velocityY=0,grounded=false;
-let coinCount=0,stage=1,won=false;
-let checkpoint={x:0,z:0};
-let message=document.getElementById("message");
-
-document.querySelectorAll("[data-key]").forEach(button=>{
- const key=button.dataset.key;
- button.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
- });
- ["pointerup","pointerleave","pointercancel"].forEach(event=>{
-  button.addEventListener(event,()=>keys[key]=false);
- });
-});
-
-addEventListener("keydown",e=>{
- if(e.code==="ArrowUp"||e.code==="KeyW")keys.forward=true;
- if(e.code==="ArrowDown"||e.code==="KeyS")keys.back=true;
- if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=true;
- if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=true;
- if(e.code==="Space")keys.jump=true;
-});
-addEventListener("keyup",e=>{
- if(e.code==="ArrowUp"||e.code==="KeyW")keys.forward=false;
- if(e.code==="ArrowDown"||e.code==="KeyS")keys.back=false;
- if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=false;
- if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=false;
- if(e.code==="Space")keys.jump=false;
-});
-
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const W=800,H=450;
+let player,coins,checkpoint,won,cam;
+let left=false,right=false;
+const platforms=[
+[0,390,180,60,"#38a85a"],
+[220,350,110,25,"#ffbd35"],
+[380,300,110,25,"#e95c69"],
+[540,350,100,25,"#ffbd35"],
+[700,290,110,25,"#38a85a"],
+[870,340,110,25,"#a76be8"],
+[1050,285,110,25,"#38a85a"],
+[1230,335,110,25,"#ffbd35"],
+[1420,270,140,25,"#38a85a"]
+];
+const lava=[
+[340,410,45,40],
+[650,410,50,40],
+[1000,410,55,40],
+[1320,410,55,40]
+];
+const coinSpots=[
+[265,315],[425,265],[585,315],
+[745,255],[915,305],[1095,250],
+[1275,300],[1480,235]
+];
 function reset(){
- player.position.set(checkpoint.x,0,checkpoint.z);
- velocityY=0;
+player={x:40,y:340,vx:0,vy:0,w:27,h:42,ground:false};
+coins=0;checkpoint=0;won=false;cam=0;
+document.getElementById("message").textContent="Reach the green finish platform!";
+updateStats();
 }
-
-function animate(){
- requestAnimationFrame(animate);
- if(won){
-  renderer.render(scene,camera);
-  return;
- }
-
- const oldFeet=player.position.y;
- const oldZ=player.position.z;
- const speed=0.12;
-
- if(keys.forward)player.position.z+=speed;
- if(keys.back)player.position.z-=speed;
- if(keys.left)player.position.x-=speed;
- if(keys.right)player.position.x+=speed;
-
- player.position.x=Math.max(-5,Math.min(5,player.position.x));
-
- velocityY-=0.018;
- player.position.y+=velocityY;
- grounded=false;
-
- for(const p of platforms){
-  const onPlatform=
-   Math.abs(player.position.x-p.x)<p.w/2-0.25 &&
-   Math.abs(player.position.z-p.z)<p.d/2-0.25;
-
-  if(onPlatform && oldFeet>=p.top && player.position.y<=p.top){
-   player.position.y=p.top;
-   velocityY=0;
-   grounded=true;
-   if(p.z>checkpoint.z+5){
-    checkpoint={x:p.x,z:p.z};
-    stage++;
-    document.getElementById("stage").textContent="Stage: "+stage;
-   }
-  }
- }
-
- if(keys.jump && grounded){
-  velocityY=0.32;
-  grounded=false;
- }
-
- // Rotate the coins
- coins.forEach((coin,i)=>{
-  coin.rotation.y+=0.04;
-  if(coin.visible &&
-   player.position.distanceTo(coin.position)<1.1){
-    coin.visible=false;
-    coinCount++;
-    document.getElementById("coins").textContent=
-     "Coins: "+coinCount;
-  }
- });
-
- // Check obstacles
- for(const h of hazards){
-  if(Math.abs(player.position.x-h.position.x)<0.65 &&
-     Math.abs(player.position.z-h.position.z)<0.65 &&
-     player.position.y<1.4){
-    reset();
-    message.textContent="Oops! Try again!";
-    setTimeout(()=>message.textContent="Reach the finish!",1000);
-  }
- }
-
- // Fall off the course
- if(player.position.y < -8){
-  reset();
-  message.textContent="You fell! Try again!";
-  setTimeout(()=>message.textContent="Reach the finish!",1000);
- }
-
- // Finish line
- if(player.position.z>74){
-  won=true;
-  message.textContent="🏆 YOU WON MARCH OBBY!";
-  document.getElementById("restart").style.display="block";
- }
-
- // Camera follows player
- camera.position.lerp(
-  new THREE.Vector3(
-   player.position.x,
-   player.position.y+5,
-   player.position.z-8
-  ),0.09
- );
- camera.lookAt(
-  player.position.x,
-  player.position.y+0.7,
-  player.position.z+3
- );
-
- renderer.render(scene,camera);
+function updateStats(){
+document.getElementById("coins").textContent=coins;
+document.getElementById("check").textContent=checkpoint;
 }
-
-animate();
-
-addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+function rect(x,y,w,h,color){
+ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+ctx.fillStyle="rgba(0,0,0,.18)";
+ctx.fillRect(x,y+h-6,w,6);
+}
+function draw(){
+ctx.clearRect(0,0,W,H);
+let gradient=ctx.createLinearGradient(0,0,0,H);
+gradient.addColorStop(0,"#76d4ff");
+gradient.addColorStop(1,"#e2f7ff");
+ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
+ctx.save();ctx.translate(-cam,0);
+for(let i=0;i<10;i++){
+ctx.fillStyle="#ffffff";
+ctx.globalAlpha=.5;
+ctx.beginPath();ctx.arc(i*190+60,80+(i%3)*30,30,0,Math.PI*2);ctx.fill();
+}
+ctx.globalAlpha=1;
+platforms.forEach(p=>{
+rect(p[0],p[1],p[2],p[3],p[4]);
 });
+lava.forEach(l=>{
+rect(l[0],l[1],l[2],l[3],"#f04432");
+ctx.fillStyle="#ffbd35";
+ctx.fillRect(l[0],l[1],l[2],8);
+});
+coinSpots.forEach((c,i)=>{
+if(!c.collected){
+ctx.fillStyle="#ffd52a";
+ctx.beginPath();ctx.arc(c[0],c[1],10,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle="#fff5a0";ctx.lineWidth=3;ctx.stroke();
+}
+});
+ctx.fillStyle="#162c4c";
+ctx.fillRect(1510,210,8,60);
+ctx.fillStyle="#42e77d";
+ctx.fillRect(1518,210,65,60);
+ctx.fillStyle="#ffffff";
+ctx.font="bold 20px Arial";
+ctx.fillText("FINISH",1518,245);
+drawPlayer();
+ctx.restore();
+}
+function drawPlayer(){
+let x=player.x,y=player.y;
+rect(x,y,player.w,player.h,"#2375e8");
+rect(x+3,y+4,8,8,"#ffffff");
+rect(x+16,y+4,8,8,"#ffffff");
+rect(x+7,y+22,13,5,"#ffcf50");
+rect(x+2,y+player.h-5,10,8,"#263d66");
+rect(x+16,y+player.h-5,10,8,"#263d66");
+}
+function respawn(){
+let positions=[40,220,540,870,1230];
+player.x=positions[Math.min(checkpoint,4)];
+player.y=270;player.vx=0;player.vy=0;
+}
+function update(){
+if(!won){
+player.vx=left?-3.5:right?3.5:0;
+player.x+=player.vx;
+player.vy+=.55;
+player.y+=player.vy;
+player.ground=false;
+platforms.forEach(p=>{
+if(player.x+player.w>p[0]&&player.x<p[0]+p[2]&&
+player.y+player.h>=p[1]&&
+player.y+player.h<=p[1]+20&&player.vy>=0){
+player.y=p[1]-player.h;
+player.vy=0;player.ground=true;
+}
+});
+lava.forEach(l=>{
+if(player.x+player.w>l[0]&&player.x<l[0]+l[2]&&
+player.y+player.h>l[1]){
+respawn();
+document.getElementById("message").textContent="Oops! Try again!";
+}
+});
+coinSpots.forEach(c=>{
+if(!c.collected&&Math.abs(player.x+13-c[0])<20&&
+Math.abs(player.y+20-c[1])<25){
+c.collected=true;coins++;updateStats();
+}
+});
+if(player.x>700&&checkpoint<1){checkpoint=1;updateStats();}
+if(player.x>1050&&checkpoint<2){checkpoint=2;updateStats();}
+if(player.x>1510){
+won=true;
+document.getElementById("message").textContent="🏆 YOU WON MARCH OBBY!";
+}
+if(player.y>500)respawn();
+}
+cam=Math.max(0,Math.min(800,player.x-300));
+draw();
+requestAnimationFrame(update);
+}
+function jump(){
+if(player.ground&&!won){player.vy=-11;player.ground=false;}
+}
+function hold(id,fn){
+const b=document.getElementById(id);
+b.addEventListener("pointerdown",e=>{e.preventDefault();fn(true)});
+b.addEventListener("pointerup",()=>fn(false));
+b.addEventListener("pointerleave",()=>fn(false));
+b.addEventListener("pointercancel",()=>fn(false));
+}
+hold("left",v=>left=v);
+hold("right",v=>right=v);
+document.getElementById("jump").addEventListener("pointerdown",jump);
+document.getElementById("restart").onclick=()=>{
+coinSpots.forEach(c=>c.collected=false);
+reset();
+};
+window.addEventListener("keydown",e=>{
+if(e.key==="ArrowLeft"||e.key==="a")left=true;
+if(e.key==="ArrowRight"||e.key==="d")right=true;
+if(e.key==="ArrowUp"||e.key===" ")jump();
+});
+window.addEventListener("keyup",e=>{
+if(e.key==="ArrowLeft"||e.key==="a")left=false;
+if(e.key==="ArrowRight"||e.key==="d")right=false;
+});
+reset();
+update();
 </script>
 </body>
 </html>
